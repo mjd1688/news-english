@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>新闻学英语</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root{
+    color-scheme: light dark;
+    --bg:#ffffff; --surface:#f7f7f5; --text:#171717; --dim:#5f6368; --border:#e3e3de;
+    --accent:#171717; --on-accent:#ffffff;
+    --pos-noun:#1d4ed8; --pos-verb:#dc2626; --pos-adj:#15803d; --pos-adv:#9333ea;
+    --collocation-bg:#fef08a; --collocation-text:#171717;
+    --sheet-pad-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f0f0f; --surface:#1a1a1a; --text:#f0f0f0; --dim:#9ca3af; --border:#2d2d2d;
+      --accent:#f0f0f0; --on-accent:#171717;
+      --pos-noun:#7aa5ff; --pos-verb:#ff8a80; --pos-adj:#6fd598; --pos-adv:#c99aff;
+      --collocation-bg:#8a6d00; --collocation-text:#fff7cc; }
+  }
+  :root[data-theme="light"]{ color-scheme:light; --bg:#ffffff; --surface:#f7f7f5; --text:#171717; --dim:#5f6368; --border:#e3e3de; --accent:#171717; --on-accent:#ffffff; --pos-noun:#1d4ed8; --pos-verb:#dc2626; --pos-adj:#15803d; --pos-adv:#9333ea; --collocation-bg:#fef08a; --collocation-text:#171717; }
+  :root[data-theme="dark"]{ color-scheme:dark; --bg:#0f0f0f; --surface:#1a1a1a; --text:#f0f0f0; --dim:#9ca3af; --border:#2d2d2d; --accent:#f0f0f0; --on-accent:#171717; --pos-noun:#7aa5ff; --pos-verb:#ff8a80; --pos-adj:#6fd598; --pos-adv:#c99aff; --collocation-bg:#8a6d00; --collocation-text:#fff7cc; }
+  body{ background:var(--bg); color:var(--text); font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding-bottom: var(--sheet-pad-bottom); -webkit-tap-highlight-color: transparent; }
+  button{ font:inherit; color:inherit; background:none; border:none; cursor:pointer; min-height:2rem; }
+  a{ color:inherit; }
+  .serif{ font-family:Georgia,"Times New Roman",serif; }
+  main{ max-width:42rem; margin:0 auto; padding:0 1rem 8rem; }
+
+  /* 紧凑顶部 */
+  header.top{ position:sticky; top:0; z-index:20; margin:0 -1rem; padding:calc(env(safe-area-inset-top,0px) + .5rem) 1rem .5rem;
+    background:color-mix(in srgb, var(--bg) 95%, transparent); backdrop-filter:blur(8px); }
+  .row1{ display:flex; align-items:center; gap:.5rem; }
+  .slot-switch{ position:relative; display:flex; flex-shrink:0; border:1px solid var(--border); border-radius:999px; background:var(--surface); padding:2px; }
+  .slot-switch .thumb{ position:absolute; top:2px; bottom:2px; left:2px; width:calc(50% - 2px); border-radius:999px; background:var(--accent); transition:transform .2s; }
+  .slot-switch button{ position:relative; z-index:1; min-height:2.25rem; padding:0 .625rem; border-radius:999px; font-size:.875rem; font-weight:500; color:var(--dim); white-space:nowrap; }
+  .slot-switch button[aria-pressed="true"]{ color:var(--on-accent); }
+  .picker-btn{ flex:1; min-width:0; min-height:2.5rem; padding:0 .25rem; border:1px solid var(--border); border-radius:999px; background:var(--surface); font-size:.75rem; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .icon-btn{ position:relative; flex-shrink:0; display:flex; align-items:center; justify-content:center; min-height:2.5rem; min-width:2.5rem; border:1px solid var(--border); border-radius:999px; background:var(--surface); font-size:15px; }
+  .badge{ position:absolute; right:-4px; top:-4px; background:var(--accent); color:var(--on-accent); border-radius:999px; padding:1px 6px; font-size:11px; font-weight:700; line-height:1.3; }
+  .row2{ display:flex; align-items:center; gap:.375rem; margin-top:.375rem; }
+  .legend{ flex:1; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:.125rem .375rem; font-size:.75rem; }
+  .switch{ position:relative; flex-shrink:0; height:1.75rem; width:2.75rem; min-height:1.75rem; border:1px solid var(--border); border-radius:999px; background:var(--surface); }
+  .switch .side{ position:absolute; top:50%; transform:translateY(-50%); font-size:8px; font-weight:700; opacity:.5; }
+  .switch .side.l{ left:4px; } .switch .side.r{ right:6px; font-size:9px; }
+  .switch .knob{ position:absolute; top:50%; transform:translateY(-50%); display:flex; align-items:center; justify-content:center; height:1.25rem; width:1.25rem; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:9px; font-weight:700; transition:left .2s; }
+
+  /* 词性样式 */
+  .k-noun{ color:var(--pos-noun); font-weight:600; }
+  .k-verb{ color:var(--pos-verb); font-weight:600; }
+  .k-adj{ color:var(--pos-adj); font-weight:600; }
+  .k-adv{ color:var(--pos-adv); font-weight:600; }
+  .k-phrase{ border:1px dashed var(--dim); border-radius:.375rem; padding:0 .25rem; }
+  .k-collocation{ background:var(--collocation-bg); color:var(--collocation-text); border-radius:.25rem; padding:0 .25rem; font-weight:500; }
+  .legend .k-noun,.legend .k-verb,.legend .k-adj,.legend .k-adv{ font-weight:700; }
+
+  .notice{ margin-top:.5rem; border:1px solid var(--border); border-radius:.5rem; background:var(--surface); padding:.5rem .75rem; font-size:.875rem; }
+  .edition-line{ margin-top:.75rem; font-size:.875rem; color:var(--dim); }
+  .stats{ margin-top:.375rem; display:flex; flex-wrap:wrap; gap:.375rem; font-size:13px; }
+  .stats button{ min-height:2.25rem; padding:.125rem .625rem; border-radius:999px; }
+  .stats .total{ border:1px solid var(--border); background:var(--surface); font-weight:600; }
+  .stats .chip-noun{ border:1px solid var(--border); background:var(--surface); font-weight:600; color:var(--pos-noun); }
+  .stats .chip-verb{ border:1px solid var(--border); background:var(--surface); font-weight:600; color:var(--pos-verb); }
+  .stats .chip-adj{ border:1px solid var(--border); background:var(--surface); font-weight:600; color:var(--pos-adj); }
+  .stats .chip-adv{ border:1px solid var(--border); background:var(--surface); font-weight:600; color:var(--pos-adv); }
+  .stats .chip-phrase{ border:1px dashed var(--dim); }
+  .stats .chip-collocation{ background:var(--collocation-bg); color:var(--collocation-text); }
+
+  article{ padding:1rem 0; border-bottom:1px solid var(--border); }
+  .meta{ display:flex; align-items:center; gap:.5rem; }
+  .cat{ border:1px solid var(--border); background:var(--surface); border-radius:.25rem; padding:.125rem .5rem; font-size:.75rem; }
+  .speak-btn{ display:flex; align-items:center; justify-content:center; min-height:2.25rem; min-width:2.25rem; border:1px solid var(--border); border-radius:999px; background:var(--surface); font-size:1rem; }
+  .source{ margin-left:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:.5rem 0; font-size:.75rem; color:var(--dim); text-decoration:underline; }
+  .en{ margin-top:.25rem; font-size:21px; line-height:1.8; }
+  .en button{ display:inline; border-radius:.25rem; padding:.25rem .125rem; text-align:left; vertical-align:baseline; font:inherit; }
+  .en button:active{ background:var(--border); }
+  .en button.sel, .zh button.sel{ background:var(--border); outline:2px solid var(--accent); }
+  .zh{ margin-top:.25rem; font-size:17px; line-height:1.9; color:var(--dim); }
+  .zh button{ display:inline-block; border-radius:.25rem; padding:0 .125rem; vertical-align:baseline; font:inherit; }
+  .zh button.sel{ font-weight:700; }
+
+  section.block{ margin-top:1.5rem; }
+  .block-head{ display:flex; align-items:center; gap:.5rem; }
+  h2{ font-size:1.25rem; font-weight:700; }
+  .wb-entry{ margin-left:auto; min-height:2.25rem; padding:0 .75rem; border:1px solid var(--border); border-radius:999px; background:var(--surface); font-size:13px; font-weight:500; }
+  .words-grid{ margin-top:.75rem; display:grid; grid-template-columns:1fr; gap:.5rem; }
+  @media (min-width:640px){ .words-grid{ grid-template-columns:1fr 1fr; } }
+  .word-card{ display:flex; align-items:flex-start; gap:.5rem; border:1px solid var(--border); border-radius:.75rem; background:var(--surface); padding:.75rem 1rem; }
+  .word-card .main-btn{ flex:1; min-width:0; min-height:2.75rem; text-align:left; }
+  .word-card .w{ font-size:1.125rem; font-weight:700; }
+  .word-card .ph{ font-size:.875rem; color:var(--dim); }
+  .word-card .mean{ display:block; font-size:15px; font-weight:500; }
+  .card{ margin-top:1rem; border:1px solid var(--border); border-radius:.75rem; background:var(--surface); padding:1rem; }
+  .card p{ line-height:1.7; }
+  .card .dim{ color:var(--dim); }
+  .card .speak-btn{ margin-top:.25rem; min-height:2.5rem; min-width:2.5rem; font-size:1.125rem; background:var(--bg); }
+  .empty{ padding:4rem 0; text-align:center; }
+  .empty .big{ font-size:1.125rem; }
+  .empty .dim{ margin-top:.5rem; font-size:.875rem; color:var(--dim); line-height:1.7; }
+  .empty .cta{ margin-top:1.25rem; min-height:3rem; padding:0 1.5rem; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:1rem; font-weight:500; }
+  footer{ margin-top:2.5rem; text-align:center; font-size:.8125rem; line-height:1.8; color:var(--dim); }
+
+  .tags{ margin-top:2px; display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; }
+  .tags .tag{ border:1px solid var(--border); background:var(--bg); border-radius:999px; padding:1px 6px; font-size:11px; line-height:1.3; color:var(--dim); }
+  .tags .freq{ font-size:11px; color:var(--dim); }
+  .tags .stars{ color:#f59e0b; }
+  .save-btn{ flex-shrink:0; border-radius:999px; font-size:13px; font-weight:500; border:1px solid var(--border); background:var(--bg); color:var(--dim); }
+  .save-btn.compact{ min-height:2rem; padding:0 .5rem; }
+  .save-btn.full{ min-height:2.5rem; padding:0 .75rem; }
+  .save-btn.saved{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+
+  /* 底部抽屉 */
+  .overlay{ position:fixed; inset:0; z-index:30; }
+  .overlay .backdrop{ position:absolute; inset:0; width:100%; height:100%; background:rgba(0,0,0,.4); }
+  .sheet{ position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:42rem;
+    display:flex; flex-direction:column; background:var(--surface); border-radius:1.5rem 1.5rem 0 0;
+    box-shadow:0 -8px 32px rgba(0,0,0,.25); padding-bottom:var(--sheet-pad-bottom); }
+  .sheet.tall{ height:88dvh; }
+  .sheet-head{ flex-shrink:0; padding:.75rem 1rem 0; }
+  .sheet-title-row{ display:flex; align-items:center; gap:.5rem; }
+  .sheet-title{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:1.125rem; font-weight:700; }
+  .sheet-title .sub{ margin-left:.5rem; font-size:.875rem; font-weight:400; color:var(--dim); }
+  .close-btn{ flex-shrink:0; display:flex; align-items:center; justify-content:center; min-height:2.5rem; min-width:2.5rem; border:1px solid var(--border); border-radius:999px; font-size:1rem; }
+  .tabs{ margin-top:.25rem; display:flex; flex-wrap:wrap; gap:.25rem; padding-bottom:.5rem; }
+  .tabs button{ min-height:2rem; padding:0 .5rem; border-radius:999px; font-size:13px; border:1px solid var(--border); background:var(--bg); color:var(--dim); }
+  .tabs button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); font-weight:500; }
+  .sheet-body{ flex:1; min-height:0; overflow-y:auto; padding:0 1rem; }
+  .group-title{ padding:.75rem 0 .125rem; font-size:.875rem; font-weight:700; color:var(--dim); }
+  ul.word-list{ list-style:none; }
+  ul.word-list li{ display:flex; align-items:baseline; gap:.5rem; border-bottom:1px solid var(--border); padding:.5rem 0; }
+  ul.word-list .num{ width:2rem; flex-shrink:0; text-align:right; font-size:.875rem; color:var(--dim); }
+  ul.word-list .body{ flex:1; min-width:0; line-height:1.35; }
+  ul.word-list .w{ font-size:17px; font-weight:700; text-decoration:none; }
+  ul.word-list .ph{ font-size:.875rem; color:var(--dim); }
+  ul.word-list .pos{ font-size:13px; color:var(--dim); }
+  ul.word-list .mean{ font-size:15px; }
+  ul.word-list .ex{ display:block; font-size:13px; line-height:1.35; color:var(--dim); }
+  ul.word-list .ex .exzh{ color:var(--text); }
+  ul.word-list .from{ display:block; font-size:12px; color:var(--dim); }
+  ul.word-list .side{ flex-shrink:0; display:flex; flex-direction:column; align-items:flex-end; gap:.25rem; align-self:center; }
+  .mini-btn{ display:flex; align-items:center; justify-content:center; min-height:2rem; min-width:2rem; padding:0 .5rem; border:1px solid var(--border); border-radius:999px; background:var(--bg); font-size:.875rem; }
+  .mini-btn.remove{ font-size:13px; color:var(--dim); }
+  .sheet-empty{ padding:3rem 0; text-align:center; }
+  .sheet-empty .big{ font-size:1.125rem; }
+  .sheet-empty .dim{ margin-top:.5rem; font-size:.875rem; line-height:1.7; color:var(--dim); }
+
+  /* 期数滚轮 */
+  .picker-sheet{ padding:.75rem 1.25rem var(--sheet-pad-bottom); }
+  .picker-head{ display:flex; align-items:center; justify-content:space-between; }
+  .picker-head button{ min-height:2.75rem; padding:0 .5rem; font-size:1rem; }
+  .picker-head .cancel{ color:var(--dim); }
+  .picker-head .ok{ font-weight:700; }
+  .picker-head .title{ font-size:1rem; font-weight:700; }
+  .wheels{ position:relative; margin-top:.25rem; display:flex; }
+  .wheels .band{ position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); height:2.75rem; border:1px solid var(--border); border-radius:.5rem; background:var(--bg); pointer-events:none; }
+  .wheel{ position:relative; z-index:1; flex:1; height:220px; overflow-y:auto; scroll-snap-type:y mandatory; scrollbar-width:none; padding:88px 0; }
+  .wheel::-webkit-scrollbar{ display:none; }
+  .wheel button{ display:flex; align-items:center; justify-content:center; width:100%; height:2.75rem; min-height:2.75rem; padding:0 .25rem; scroll-snap-align:center; white-space:nowrap; font-size:1rem; color:var(--dim); opacity:.6; }
+  .wheel button[aria-selected="true"]{ font-size:1.125rem; font-weight:700; color:var(--text); opacity:1; }
+  .picker-note{ padding:.25rem 0 .75rem; text-align:center; font-size:.875rem; color:var(--dim); }
+
+  /* 查词卡 */
+  .lookup-sheet{ padding:1rem 1.25rem var(--sheet-pad-bottom); }
+  .lookup-head{ display:flex; align-items:flex-start; gap:.75rem; }
+  .lookup-head .info{ flex:1; min-width:0; }
+  .lookup-word{ font-size:1.875rem; font-weight:700; word-break:break-word; }
+  .lookup-ph{ margin-top:.25rem; color:var(--dim); }
+  .lookup-mean{ margin-top:.5rem; font-size:1.25rem; font-weight:500; }
+  .lookup-speak{ flex-shrink:0; display:flex; align-items:center; justify-content:center; min-height:3rem; min-width:3rem; border-radius:999px; background:var(--accent); color:var(--on-accent); font-size:1.25rem; }
+  .lookup-close{ flex-shrink:0; display:flex; align-items:center; justify-content:center; min-height:3rem; min-width:3rem; border:1px solid var(--border); border-radius:999px; font-size:1.125rem; }
+  .lookup-ex{ margin-top:1rem; border-top:1px solid var(--border); padding-top:.75rem; }
+  .lookup-ex .en-ex{ font-size:17px; line-height:1.6; }
+  .lookup-ex .zh-ex{ margin-top:.25rem; color:var(--dim); line-height:1.6; }
+  .lookup-actions{ margin-top:1rem; display:flex; gap:.5rem; padding-bottom:1rem; }
+  .lookup-actions .save-btn{ flex:1; min-height:3rem; font-size:1rem; }
+  .lookup-actions a{ flex:1; display:flex; align-items:center; justify-content:center; min-height:3rem; border:1px solid var(--border); border-radius:999px; font-size:1rem; font-weight:500; text-decoration:none; }
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="row1">
+      <div class="slot-switch" role="group" aria-label="早间版或晚间版">
+        <span class="thumb" id="slotThumb" aria-hidden="true"></span>
+        <button type="button" id="slotMorning" aria-pressed="false">☀️ 早间</button>
+        <button type="button" id="slotEvening" aria-pressed="true">🌙 晚间</button>
+      </div>
+      <button type="button" class="picker-btn" id="pickerBtn" aria-label="选择期数"></button>
+      <button type="button" class="icon-btn" id="wbBtn" aria-label="打开单词本">📖<span class="badge" id="wbBadge" hidden></span></button>
+    </div>
+    <div class="row2">
+      <div class="legend" aria-label="词性颜色图例">
+        <span class="k-noun">名词</span><span class="k-verb">动词</span><span class="k-adj">形容词</span><span class="k-adv">副词</span><span class="k-phrase">常用短语</span><span class="k-collocation">固定搭配</span>
+      </div>
+      <button type="button" class="switch" id="zhSwitch" role="switch" aria-checked="true" aria-label="翻译开关">
+        <span class="side l" aria-hidden="true">EN</span><span class="side r" aria-hidden="true">中</span><span class="knob" id="zhKnob" aria-hidden="true">中</span>
+      </button>
+      <button type="button" class="switch" id="themeSwitch" role="switch" aria-checked="false" aria-label="夜间模式开关">
+        <span class="side l" aria-hidden="true">☀️</span><span class="side r" aria-hidden="true">🌙</span><span class="knob" id="themeKnob" aria-hidden="true">☀️</span>
+      </button>
+    </div>
+  </header>
+  <p class="notice" id="notice" role="status" hidden></p>
+  <div id="content"></div>
+  <footer id="footer"></footer>
+</main>
+<div id="sheetRoot"></div>
+
+<script>
+"use strict";
+/* ===== 内置期数数据（分享版：定期重新导出更新） ===== */
+var EDITIONS = [{"date": "2026-12-19", "slot": "evening", "payload": {"items": [{"category": "国际", "en": "At least eight tankers were struck in the Gulf in 24 hours to December 17.", "zh": "截至12月17日的24小时内，海湾地区至少八艘油轮遭到袭击。", "sourceName": "argus.yeomniverse.com", "sourceUrl": "https://argus.yeomniverse.com/en/archive/2026-12-19/", "segments": [{"text": "At least", "kind": "phrase", "phonetic": "/ət liːst/", "meaning": "至少", "posLabel": "短语"}, {"text": "eight", "kind": "adj", "phonetic": "/eɪt/", "meaning": "八", "posLabel": "形容词"}, {"text": "tankers", "kind": "noun", "phonetic": "/ˈtæŋkərz/", "meaning": "油轮", "posLabel": "名词"}, {"text": "were", "kind": "plain", "phonetic": null, "meaning": "被；是", "posLabel": null}, {"text": "struck", "kind": "verb", "phonetic": "/strʌk/", "meaning": "袭击；击中", "posLabel": "动词"}, {"text": "in", "kind": "plain", "phonetic": null, "meaning": "在……里", "posLabel": null}, {"text": "the", "kind": "plain", "phonetic": null, "meaning": "这；该", "posLabel": null}, {"text": "Gulf", "kind": "noun", "phonetic": "/ɡʌlf/", "meaning": "海湾", "posLabel": "名词"}, {"text": "in", "kind": "plain", "phonetic": null, "meaning": "在……内", "posLabel": null}, {"text": "24", "kind": "plain", "phonetic": null, "meaning": "24", "posLabel": null}, {"text": "hours", "kind": "noun", "phonetic": "/ˈaʊərz/", "meaning": "小时", "posLabel": "名词"}, {"text": "to", "kind": "plain", "phonetic": null, "meaning": "到", "posLabel": null}, {"text": "December", "kind": "noun", "phonetic": "/dɪˈsembər/", "meaning": "十二月", "posLabel": "名词"}, {"text": "17.", "kind": "plain", "phonetic": null, "meaning": "17日", "posLabel": null}]}, {"category": "国内", "en": "China's national power load hit a winter record of 1.464 billion kilowatts on December 15-16.", "zh": "中国全国电力负荷在12月15日至16日创下14.64亿千瓦的冬季纪录。", "sourceName": "news.wuaishare.cn", "sourceUrl": "https://news.wuaishare.cn/en/flash/?tag=%E5%9B%BD%E5%AE%B6%E5%8F%91%E6%94%B9%E5%A7%94", "segments": [{"text": "China's", "kind": "noun", "phonetic": "/ˈtʃaɪnəz/", "meaning": "中国的", "posLabel": "名词"}, {"text": "national", "kind": "adj", "phonetic": "/ˈnæʃnəl/", "meaning": "全国的", "posLabel": "形容词"}, {"text": "power load", "kind": "collocation", "phonetic": "/ˈpaʊər loʊd/", "meaning": "电力负荷", "posLabel": "固定搭配"}, {"text": "hit", "kind": "verb", "phonetic": "/hɪt/", "meaning": "达到", "posLabel": "动词"}, {"text": "a", "kind": "plain", "phonetic": null, "meaning": "一个", "posLabel": null}, {"text": "winter record", "kind": "collocation", "phonetic": "/ˈwɪntər ˈrekərd/", "meaning": "冬季纪录", "posLabel": "固定搭配"}, {"text": "of", "kind": "plain", "phonetic": null, "meaning": "为；的", "posLabel": null}, {"text": "1.464", "kind": "plain", "phonetic": null, "meaning": "1.464", "posLabel": null}, {"text": "billion", "kind": "noun", "phonetic": "/ˈbɪljən/", "meaning": "十亿", "posLabel": "名词"}, {"text": "kilowatts", "kind": "noun", "phonetic": "/ˈkɪləwɑːts/", "meaning": "千瓦", "posLabel": "名词"}, {"text": "on", "kind": "plain", "phonetic": null, "meaning": "在", "posLabel": null}, {"text": "December", "kind": "noun", "phonetic": "/dɪˈsembər/", "meaning": "十二月", "posLabel": "名词"}, {"text": "15-16.", "kind": "plain", "phonetic": null, "meaning": "15日至16日", "posLabel": null}]}, {"category": "产业", "en": "China's EV charging and battery-swapping services used 19.6 billion kilowatt-hours in November, up 67.2 percent year on year.", "zh": "中国电动汽车充电和换电服务11月用电196亿千瓦时，同比增长67.2%。", "sourceName": "english.news.cn", "sourceUrl": "https://english.news.cn/20261219/f0e06fdeddad4903919eb94f3b1fb0e9/c.html", "segments": [{"text": "China's", "kind": "noun", "phonetic": "/ˈtʃaɪnəz/", "meaning": "中国的", "posLabel": "名词"}, {"text": "EV", "kind": "noun", "phonetic": "/ˌiː ˈviː/", "meaning": "电动汽车", "posLabel": "名词"}, {"text": "charging", "kind": "noun", "phonetic": "/ˈtʃɑːrdʒɪŋ/", "meaning": "充电", "posLabel": "名词"}, {"text": "and", "kind": "plain", "phonetic": null, "meaning": "和", "posLabel": null}, {"text": "battery-swapping", "kind": "adj", "phonetic": "/ˈbætəri ˈswɑːpɪŋ/", "meaning": "换电的", "posLabel": "形容词"}, {"text": "services", "kind": "noun", "phonetic": "/ˈsɜːrvɪsɪz/", "meaning": "服务", "posLabel": "名词"}, {"text": "used", "kind": "verb", "phonetic": "/juːzd/", "meaning": "使用了", "posLabel": "动词"}, {"text": "19.6", "kind": "plain", "phonetic": null, "meaning": "19.6", "posLabel": null}, {"text": "billion", "kind": "noun", "phonetic": "/ˈbɪljən/", "meaning": "十亿", "posLabel": "名词"}, {"text": "kilowatt-hours", "kind": "noun", "phonetic": "/ˈkɪləwɑːt ˈaʊərz/", "meaning": "千瓦时", "posLabel": "名词"}, {"text": "in", "kind": "plain", "phonetic": null, "meaning": "在", "posLabel": null}, {"text": "November,", "kind": "noun", "phonetic": "/noʊˈvembər/", "meaning": "十一月", "posLabel": "名词"}, {"text": "up", "kind": "adv", "phonetic": "/ʌp/", "meaning": "上升", "posLabel": "副词"}, {"text": "67.2", "kind": "plain", "phonetic": null, "meaning": "67.2", "posLabel": null}, {"text": "percent", "kind": "noun", "phonetic": "/pərˈsent/", "meaning": "百分比", "posLabel": "名词"}, {"text": "year on year.", "kind": "phrase", "phonetic": "/jɪər ɒn jɪər/", "meaning": "同比", "posLabel": "短语"}]}, {"category": "产业", "en": "Global energy storage cell shipments are projected to reach 1,176 GWh in 2026, up 84 percent.", "zh": "全球储能电芯出货量预计2026年达到1176吉瓦时，增长84%。", "sourceName": "unhidea.com", "sourceUrl": "https://unhidea.com/en/articles/topic-brief-t-79e3784b9e-2026-12-19-en", "segments": [{"text": "Global", "kind": "adj", "phonetic": "/ˈɡloʊbəl/", "meaning": "全球的", "posLabel": "形容词"}, {"text": "energy storage", "kind": "collocation", "phonetic": "/ˈenərdʒi ˈstɔːrɪdʒ/", "meaning": "储能", "posLabel": "固定搭配"}, {"text": "cell shipments", "kind": "collocation", "phonetic": "/sel ˈʃɪpmənts/", "meaning": "电芯出货量", "posLabel": "固定搭配"}, {"text": "are", "kind": "plain", "phonetic": null, "meaning": "被；是", "posLabel": null}, {"text": "projected", "kind": "verb", "phonetic": "/prəˈdʒektɪd/", "meaning": "预计", "posLabel": "动词"}, {"text": "to", "kind": "plain", "phonetic": null, "meaning": "将", "posLabel": null}, {"text": "reach", "kind": "verb", "phonetic": "/riːtʃ/", "meaning": "达到", "posLabel": "动词"}, {"text": "1,176", "kind": "plain", "phonetic": null, "meaning": "1176", "posLabel": null}, {"text": "GWh", "kind": "noun", "phonetic": "/ˌdʒiː ˌdʌbəljuː ˈeɪtʃ/", "meaning": "吉瓦时", "posLabel": "名词"}, {"text": "in", "kind": "plain", "phonetic": null, "meaning": "在", "posLabel": null}, {"text": "2026,", "kind": "plain", "phonetic": null, "meaning": "2026年", "posLabel": null}, {"text": "up", "kind": "adv", "phonetic": "/ʌp/", "meaning": "上升", "posLabel": "副词"}, {"text": "84", "kind": "plain", "phonetic": null, "meaning": "84", "posLabel": null}, {"text": "percent.", "kind": "noun", "phonetic": "/pərˈsent/", "meaning": "百分比", "posLabel": "名词"}]}, {"category": "市场", "en": "Brent oil settled at $90.01 a barrel on Friday, up over 6 percent this week.", "zh": "布伦特原油周五收于每桶90.01美元，本周上涨超过6%。", "sourceName": "www.businesstimes.com.sg", "sourceUrl": "https://www.businesstimes.com.sg/companies-markets/energy-commodities/oil-set-weekly-gain-middle-east-tanker-attacks", "segments": [{"text": "Brent", "kind": "noun", "phonetic": "/brent/", "meaning": "布伦特原油", "posLabel": "名词"}, {"text": "oil", "kind": "noun", "phonetic": "/ɔɪl/", "meaning": "石油", "posLabel": "名词"}, {"text": "settled", "kind": "verb", "phonetic": "/ˈsetld/", "meaning": "收于", "posLabel": "动词"}, {"text": "at", "kind": "plain", "phonetic": null, "meaning": "在", "posLabel": null}, {"text": "$90.01", "kind": "plain", "phonetic": null, "meaning": "90.01美元", "posLabel": null}, {"text": "a", "kind": "plain", "phonetic": null, "meaning": "每", "posLabel": null}, {"text": "barrel", "kind": "noun", "phonetic": "/ˈbærəl/", "meaning": "桶", "posLabel": "名词"}, {"text": "on", "kind": "plain", "phonetic": null, "meaning": "在", "posLabel": null}, {"text": "Friday,", "kind": "noun", "phonetic": "/ˈfraɪdeɪ/", "meaning": "星期五", "posLabel": "名词"}, {"text": "up", "kind": "adv", "phonetic": "/ʌp/", "meaning": "上涨", "posLabel": "副词"}, {"text": "over", "kind": "plain", "phonetic": null, "meaning": "超过", "posLabel": null}, {"text": "6", "kind": "plain", "phonetic": null, "meaning": "6", "posLabel": null}, {"text": "percent", "kind": "noun", "phonetic": "/pərˈsent/", "meaning": "百分比", "posLabel": "名词"}, {"text": "this", "kind": "plain", "phonetic": null, "meaning": "本", "posLabel": null}, {"text": "week.", "kind": "noun", "phonetic": "/wiːk/", "meaning": "周", "posLabel": "名词"}]}, {"category": "国内", "en": "China's non-bank cross-border receipts and payments reached $1.66 trillion in November, up 28 percent year on year.", "zh": "中国非银行跨境收支11月达到1.66万亿美元，同比增长28%。", "sourceName": "paral.news", "sourceUrl": "https://paral.news/a/en/2026-12-18/china-cross-border-power-load-pboc-dec-2026.html", "segments": [{"text": "China's", "kind": "noun", "phonetic": "/ˈtʃaɪnəz/", "meaning": "中国的", "posLabel": "名词"}, {"text": "non-bank", "kind": "adj", "phonetic": "/nɒn bæŋk/", "meaning": "非银行的", "posLabel": "形容词"}, {"text": "cross-border", "kind": "adj", "phonetic": "/krɒs ˈbɔːrdər/", "meaning": "跨境的", "posLabel": "形容词"}, {"text": "receipts", "kind": "noun", "phonetic": "/rɪˈsiːts/", "meaning": "收款；收入", "posLabel": "名词"}, {"text": "and", "kind": "plain", "phonetic": null, "meaning": "和", "posLabel": null}, {"text": "payments", "kind": "noun", "phonetic": "/ˈpeɪmənts/", "meaning": "付款", "posLabel": "名词"}, {"text": "reached", "kind": "verb", "phonetic": "/riːtʃt/", "meaning": "达到", "posLabel": "动词"}, {"text": "$1.66", "kind": "plain", "phonetic": null, "meaning": "1.66美元", "posLabel": null}, {"text": "trillion", "kind": "noun", "phonetic": "/ˈtrɪljən/", "meaning": "万亿", "posLabel": "名词"}, {"text": "in", "kind": "plain", "phonetic": null, "meaning": "在", "posLabel": null}, {"text": "November,", "kind": "noun", "phonetic": "/noʊˈvembər/", "meaning": "十一月", "posLabel": "名词"}, {"text": "up", "kind": "adv", "phonetic": "/ʌp/", "meaning": "上升", "posLabel": "副词"}, {"text": "28", "kind": "plain", "phonetic": null, "meaning": "28", "posLabel": null}, {"text": "percent", "kind": "noun", "phonetic": "/pərˈsent/", "meaning": "百分比", "posLabel": "名词"}, {"text": "year on year.", "kind": "phrase", "phonetic": "/jɪər ɒn jɪər/", "meaning": "同比", "posLabel": "短语"}]}, {"category": "产业", "en": "Year-end storage orders have sold out, with deliveries pushed into the first quarter of 2027.", "zh": "年末储能订单已经售罄，交付被推迟到2027年第一季度。", "sourceName": "www.ebak-battery.com", "sourceUrl": "https://www.ebak-battery.com/year-end-storage-orders-sell-out-and-battery-pack-prices-rise-for-only-the-second-time-in-five-years-three-forces-shaping-lithium-battery-exports-in-2027/", "segments": [{"text": "Year-end", "kind": "adj", "phonetic": "/jɪər end/", "meaning": "年末的", "posLabel": "形容词"}, {"text": "storage", "kind": "noun", "phonetic": "/ˈstɔːrɪdʒ/", "meaning": "储能", "posLabel": "名词"}, {"text": "orders", "kind": "noun", "phonetic": "/ˈɔːrdərz/", "meaning": "订单", "posLabel": "名词"}, {"text": "have", "kind": "plain", "phonetic": null, "meaning": "已经", "posLabel": null}, {"text": "sold out,", "kind": "phrase", "phonetic": "/soʊld aʊt/", "meaning": "售罄", "posLabel": "短语"}, {"text": "with", "kind": "plain", "phonetic": null, "meaning": "且；伴随", "posLabel": null}, {"text": "deliveries", "kind": "noun", "phonetic": "/dɪˈlɪvəriz/", "meaning": "交付", "posLabel": "名词"}, {"text": "pushed", "kind": "verb", "phonetic": "/pʊʃt/", "meaning": "推迟", "posLabel": "动词"}, {"text": "into", "kind": "plain", "phonetic": null, "meaning": "到", "posLabel": null}, {"text": "the", "kind": "plain", "phonetic": null, "meaning": "这", "posLabel": null}, {"text": "first", "kind": "adj", "phonetic": "/fɜːrst/", "meaning": "第一", "posLabel": "形容词"}, {"text": "quarter", "kind": "noun", "phonetic": "/ˈkwɔːrtər/", "meaning": "季度", "posLabel": "名词"}, {"text": "of", "kind": "plain", "phonetic": null, "meaning": "的", "posLabel": null}, {"text": "2027.", "kind": "plain", "phonetic": null, "meaning": "2027年", "posLabel": null}]}], "words": [{"word": "tanker", "phonetic": "/ˈtæŋkər/", "posLabel": "名词", "meaning": "油轮", "exampleEn": "At least eight tankers were struck in the Gulf.", "exampleZh": "海湾地区至少八艘油轮遭到袭击。"}, {"word": "shipment", "phonetic": "/ˈʃɪpmənt/", "posLabel": "名词", "meaning": "出货量；装运", "exampleEn": "Global energy storage cell shipments are projected to reach 1,176 GWh in 2026.", "exampleZh": "全球储能电芯出货量预计2026年达到1176吉瓦时。"}, {"word": "settle", "phonetic": "/ˈsetl/", "posLabel": "动词", "meaning": "收于（某一价格）", "exampleEn": "Brent oil settled at $90.01 a barrel on Friday.", "exampleZh": "布伦特原油周五收于每桶90.01美元。"}, {"word": "delivery", "phonetic": "/dɪˈlɪvəri/", "posLabel": "名词", "meaning": "交付；交货", "exampleEn": "Deliveries were pushed into the first quarter of 2027.", "exampleZh": "交付被推迟到2027年第一季度。"}, {"word": "cross-border", "phonetic": "/krɒs ˈbɔːrdər/", "posLabel": "形容词", "meaning": "跨境的", "exampleEn": "China's cross-border receipts and payments reached $1.66 trillion in November.", "exampleZh": "中国跨境收支11月达到1.66万亿美元。"}], "breakdownEn": "Global energy storage cell shipments are projected to reach 1,176 GWh in 2026, up 84 percent.", "breakdownZh": "主语是 shipments，are projected to reach 表示“预计将达到”，用被动形式可以不强调是谁做的预测。逗号后的 up 84 percent 是新闻里常见的省略说法，补充说明增幅，相当于 and they are up 84 percent。", "speakingTask": "请用 shipment 和 delivery 造一个和你的生意有关的英文句子，说说一批电池何时出货和交付。"}}];
+var LEVEL_FALLBACK = {"delivery": {"tags": ["四级", "商务高频"], "freq": "高频"}, "settle": {"tags": ["四级", "六级"], "freq": "高频"}, "settled": {"tags": ["四级", "六级"], "freq": "高频"}, "shipment": {"tags": ["商务高频", "雅思"], "freq": "中频"}, "cross-border": {"tags": ["新闻高频", "商务高频"], "freq": "中频"}, "tanker": {"tags": ["专业词", "新闻词"], "freq": "低频"}, "escalate": {"tags": ["六级", "雅思", "新闻高频"], "freq": "中频"}, "strait": {"tags": ["雅思", "新闻词"], "freq": "低频"}, "deficit": {"tags": ["六级", "考研", "雅思"], "freq": "中频"}, "ceasefire": {"tags": ["新闻高频"], "freq": "中频"}, "hike": {"tags": ["四级", "新闻高频"], "freq": "中频"}, "policy": {"tags": ["四级", "六级"], "freq": "高频"}, "rate": {"tags": ["四级"], "freq": "高频"}, "growth": {"tags": ["四级"], "freq": "高频"}, "trade": {"tags": ["四级"], "freq": "高频"}, "export": {"tags": ["四级", "六级", "商务高频"], "freq": "高频"}, "import": {"tags": ["四级", "商务高频"], "freq": "高频"}, "control": {"tags": ["四级"], "freq": "高频"}, "electricity": {"tags": ["四级"], "freq": "高频"}, "national": {"tags": ["四级"], "freq": "高频"}, "record": {"tags": ["四级"], "freq": "高频"}, "billion": {"tags": ["四级"], "freq": "高频"}, "million": {"tags": ["四级"], "freq": "高频"}, "percent": {"tags": ["四级"], "freq": "高频"}, "market": {"tags": ["四级"], "freq": "高频"}, "price": {"tags": ["四级"], "freq": "高频"}, "energy": {"tags": ["四级"], "freq": "高频"}, "storage": {"tags": ["四级", "六级"], "freq": "中频"}, "battery": {"tags": ["四级"], "freq": "中频"}, "semiconductor": {"tags": ["专业词", "新闻词"], "freq": "低频"}, "ship": {"tags": ["四级"], "freq": "高频"}, "attack": {"tags": ["四级"], "freq": "高频"}, "raise": {"tags": ["四级"], "freq": "高频"}, "propose": {"tags": ["四级", "六级"], "freq": "中频"}, "withdraw": {"tags": ["六级", "雅思"], "freq": "中频"}, "threaten": {"tags": ["四级", "六级"], "freq": "中频"}, "reach": {"tags": ["四级"], "freq": "高频"}, "project": {"tags": ["四级"], "freq": "高频"}, "projected": {"tags": ["六级", "新闻高频"], "freq": "中频"}, "global": {"tags": ["四级", "六级"], "freq": "高频"}, "cell": {"tags": ["四级"], "freq": "中频"}, "power": {"tags": ["四级"], "freq": "高频"}, "load": {"tags": ["四级"], "freq": "中频"}, "winter": {"tags": ["四级"], "freq": "高频"}, "hit": {"tags": ["四级"], "freq": "高频"}, "hour": {"tags": ["四级"], "freq": "高频"}, "level": {"tags": ["四级"], "freq": "高频"}, "highest": {"tags": ["四级"], "freq": "高频"}, "fastest": {"tags": ["四级"], "freq": "高频"}, "year": {"tags": ["四级"], "freq": "高频"}, "troop": {"tags": ["六级", "新闻词"], "freq": "中频"}, "defense": {"tags": ["四级", "六级"], "freq": "中频"}, "cost": {"tags": ["四级"], "freq": "高频"}, "entity": {"tags": ["六级", "考研", "雅思"], "freq": "中频"}, "list": {"tags": ["四级"], "freq": "高频"}, "add": {"tags": ["四级"], "freq": "高频"}, "use": {"tags": ["四级"], "freq": "高频"}, "rise": {"tags": ["四级"], "freq": "高频"}, "rose": {"tags": ["四级"], "freq": "高频"}, "have to": {"tags": ["四级", "口语高频"], "freq": "高频"}, "a lot of": {"tags": ["四级", "口语高频"], "freq": "高频"}, "at least": {"tags": ["四级", "口语高频"], "freq": "高频"}, "slow down": {"tags": ["四级", "口语高频"], "freq": "高频"}, "policy rate": {"tags": ["新闻高频", "商务高频"], "freq": "中频"}, "trade deficit": {"tags": ["六级", "新闻高频"], "freq": "中频"}, "export control list": {"tags": ["新闻高频", "专业词"], "freq": "中频"}, "electricity use": {"tags": ["新闻词"], "freq": "中频"}, "power load": {"tags": ["专业词", "新闻词"], "freq": "中频"}, "winter record": {"tags": ["新闻词"], "freq": "低频"}, "kilowatt": {"tags": ["专业词"], "freq": "低频"}, "gulf": {"tags": ["专有名词", "新闻词"], "freq": "中频"}, "strike": {"tags": ["四级", "六级"], "freq": "中频"}, "struck": {"tags": ["四级", "六级"], "freq": "中频"}, "eight": {"tags": ["四级"], "freq": "高频"}, "december": {"tags": ["四级"], "freq": "高频"}, "january": {"tags": ["四级"], "freq": "高频"}, "november": {"tags": ["四级"], "freq": "高频"}};
+
+var KIND_META = [
+  { kind:"noun", label:"名词" }, { kind:"verb", label:"动词" }, { kind:"adj", label:"形容词" },
+  { kind:"adv", label:"副词" }, { kind:"phrase", label:"短语" }, { kind:"collocation", label:"搭配" }
+];
+var FREQ_STARS = { "高频":"★★★★", "中频":"★★★", "低频":"★" };
+var ZH_HINTS = {
+  january:["1月"], february:["2月"], march:["3月"], april:["4月"], may:["5月"], june:["6月"],
+  july:["7月"], august:["8月"], september:["9月"], october:["10月"], november:["11月"], december:["12月"],
+  monday:["周一"], tuesday:["周二"], wednesday:["周三"], thursday:["周四"], friday:["周五"],
+  saturday:["周六"], sunday:["周日"],
+  percent:["%"], billion:["亿"], million:["万"], trillion:["万亿"],
+  hit:["创下","达到"], up:["增长","上涨"], week:["本周"],
+  receipts:["收入","收"], payments:["支出","支"]
+};
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function wordKeyOf(text){ return text.toLowerCase().replace(/[.,!?;:]$/,"").trim(); }
+function levelOf(text, kind, tags, freq){
+  if (tags && tags.length) return { tags:tags, freq:freq||null };
+  var key = wordKeyOf(text);
+  var variants = [key, key.replace(/ies$/,"y"), key.replace(/es$/,""), key.replace(/s$/,"")];
+  for (var i=0;i<variants.length;i++){ var hit = LEVEL_FALLBACK[variants[i]]; if (hit) return hit; }
+  if (kind === "plain") return { tags:[], freq:null };
+  return { tags:["新闻词"], freq:"中频" };
+}
+function posToKind(posLabel){
+  if (!posLabel) return "plain";
+  if (posLabel.indexOf("搭配")>=0) return "collocation";
+  if (posLabel.indexOf("短语")>=0) return "phrase";
+  if (posLabel.indexOf("名词")===0) return "noun";
+  if (posLabel.indexOf("动词")===0) return "verb";
+  if (posLabel.indexOf("形容词")===0) return "adj";
+  if (posLabel.indexOf("副词")===0) return "adv";
+  return "plain";
+}
+function speak(text){
+  var clean = text.replace(/[.,!?;:]/g," ").replace(/\s+/g," ").trim();
+  if (!clean || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(clean);
+  u.lang = "en-US"; u.rate = 0.85;
+  var voices = window.speechSynthesis.getVoices();
+  var voice = null, i;
+  for (i=0;i<voices.length;i++) if (voices[i].lang.indexOf("en-US")===0){ voice=voices[i]; break; }
+  if (!voice) for (i=0;i<voices.length;i++) if (voices[i].lang.indexOf("en")===0){ voice=voices[i]; break; }
+  if (voice) u.voice = voice;
+  window.speechSynthesis.speak(u);
+}
+function formatDate(date){
+  var d = new Date(date+"T00:00:00");
+  var week = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()]||"";
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 "+week;
+}
+function googleUrl(text){ return "https://translate.google.com/?sl=en&tl=zh-CN&text="+encodeURIComponent(text)+"&op=translate"; }
+function tagChips(tags, freq){
+  if ((!tags||!tags.length) && !freq) return "";
+  var h = '<span class="tags">';
+  (tags||[]).forEach(function(t){ h += '<span class="tag">'+esc(t)+'</span>'; });
+  if (freq) h += '<span class="freq">'+esc(freq)+' <span class="stars" aria-hidden="true">'+(FREQ_STARS[freq]||"")+'</span></span>';
+  return h+"</span>";
+}
+
+/* 中文译文切分：关键词与英文同色对应 */
+function buildZhSpans(item){
+  var zh = item.zh, candidates = [];
+  item.segments.forEach(function(s, segIndex){
+    if (s.kind === "plain") return;
+    var variants = {}, list = [];
+    function add(v){ var t=(v||"").trim(); if (t && !variants[t]){ variants[t]=1; list.push(t); } }
+    if (s.zhText) add(s.zhText);
+    var hintKey = s.text.toLowerCase().replace(/[^a-z- ]/g,"").trim();
+    (ZH_HINTS[hintKey]||[]).forEach(add);
+    if (s.meaning){
+      s.meaning.split(/[、，,；;/]/).forEach(function(part){
+        var p = part.replace(/（[^）]*）/g,"").replace(/\([^)]*\)/g,"").trim();
+        if (!p) return;
+        add(p);
+        p.split("……").forEach(add);
+        add(p.replace(/[的了地]$/,""));
+        add(p.replace(/^[使被把]/,"").replace(/[的了地]$/,""));
+        if (p.length>=4){ add(p.slice(0,2)); add(p.slice(-2)); }
+        if (p.length===2) add(p[0]);
+      });
+    }
+    list.forEach(function(text){ candidates.push({ segIndex:segIndex, kind:s.kind, text:text }); });
+  });
+  candidates.sort(function(a,b){ return b.text.length-a.text.length || a.segIndex-b.segIndex; });
+  var claims = [], claimedSegs = {};
+  candidates.forEach(function(c){
+    if (claimedSegs[c.segIndex]) return;
+    var from = 0;
+    for (;;){
+      var start = zh.indexOf(c.text, from);
+      if (start < 0) break;
+      var end = start + c.text.length;
+      var overlap = claims.some(function(k){ return start < k.end && end > k.start; });
+      if (!overlap){ claims.push({start:start,end:end,kind:c.kind,segIndex:c.segIndex}); claimedSegs[c.segIndex]=1; break; }
+      from = start + 1;
+    }
+  });
+  claims.sort(function(a,b){ return a.start-b.start; });
+  var spans = [], pos = 0;
+  claims.forEach(function(k){
+    if (k.start > pos) spans.push({ text:zh.slice(pos,k.start), kind:"plain", segIndex:null, start:pos, end:k.start });
+    spans.push({ text:zh.slice(k.start,k.end), kind:k.kind, segIndex:k.segIndex, start:k.start, end:k.end });
+    pos = k.end;
+  });
+  if (pos < zh.length) spans.push({ text:zh.slice(pos), kind:"plain", segIndex:null, start:pos, end:zh.length });
+  return spans;
+}
+
+/* 精简例句：原句中该词前后约 2 个词 + 对应中文片段 */
+function shortExample(item, segIndex){
+  function wordCount(j){ var s=item.segments[j]; return s ? s.text.split(/\s+/).filter(Boolean).length : 0; }
+  var lo=segIndex, left=0;
+  while (lo>0 && left<2){ lo-=1; left+=wordCount(lo); }
+  var hi=segIndex, right=0;
+  while (hi<item.segments.length-1 && right<2){ hi+=1; right+=wordCount(hi); }
+  function joinSegs(a,b){ return item.segments.slice(a,b+1).map(function(s){return s.text;}).join(" "); }
+  var claims = buildZhSpans(item).filter(function(sp){ return sp.segIndex!==null && sp.segIndex>=lo && sp.segIndex<=hi; });
+  var zh = null;
+  if (claims.length){
+    var start = Math.min.apply(null, claims.map(function(c){return c.start;}));
+    var end = Math.max.apply(null, claims.map(function(c){return c.end;}));
+    var slice = item.zh.slice(start,end).replace(/^[，。；：、\s]+|[，。；：、\s]+$/g,"");
+    if (slice) zh = (start>0?"…":"")+slice+(end<item.zh.length?"…":"");
+  }
+  if (!zh){ var s=item.segments[segIndex]; zh = (s && s.zhText) || null; }
+  return {
+    before: (lo>0?"… ":"") + (lo<segIndex ? joinSegs(lo,segIndex-1) : ""),
+    target: (item.segments[segIndex]||{}).text || "",
+    after: (hi>segIndex ? joinSegs(segIndex+1,hi) : "") + (hi<item.segments.length-1 ? " …" : ""),
+    zh: zh
+  };
+}
+
+/* ===== 状态 ===== */
+function storeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function storeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+var latest = EDITIONS.length ? EDITIONS[EDITIONS.length-1] : null;
+var state = {
+  date: latest ? latest.date : "",
+  slot: latest ? latest.slot : "evening",
+  theme: (function(){ var s=storeGet("xxy-theme"); if (s==="light"||s==="dark") return s;
+    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light"; })(),
+  showZh: storeGet("xxy-translation") !== "off",
+  selected: null, lookup: null, listKind: null, wbOpen: false, wbSort: "time",
+  pickerOpen: false, pickDate: "", pickSlot: "morning"
+};
+function currentEdition(){
+  for (var i=0;i<EDITIONS.length;i++) if (EDITIONS[i].date===state.date && EDITIONS[i].slot===state.slot) return EDITIONS[i];
+  return null;
+}
+
+/* ===== 单词本（保存在自己浏览器） ===== */
+function loadWordbook(){
+  try{ var raw = localStorage.getItem("xxy-wordbook"); var arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr)?arr:[]; }
+  catch(e){ return []; }
+}
+var wordbook = loadWordbook();
+function saveWordbook(){ storeSet("xxy-wordbook", JSON.stringify(wordbook)); }
+function isSaved(text){ var k=wordKeyOf(text); return wordbook.some(function(e){return e.wordKey===k;}); }
+var noticeTimer = null;
+function notice(msg){
+  var el = document.getElementById("notice");
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(function(){ el.hidden = true; }, 2600);
+}
+function toggleSave(w){
+  var key = wordKeyOf(w.text);
+  if (isSaved(w.text)){
+    wordbook = wordbook.filter(function(e){ return e.wordKey!==key; });
+    saveWordbook(); notice("已从单词本移除："+w.text);
+  } else {
+    var ed = currentEdition();
+    wordbook.push({ id:Date.now(), wordKey:key, text:w.text, kind:w.kind, phonetic:w.phonetic||null,
+      meaning:w.meaning||null, posLabel:w.posLabel||null, tags:w.tags||[], freq:w.freq||null,
+      exampleEn:w.exampleEn||w.text, exampleZh:w.exampleZh||"",
+      sourceDate: ed?ed.date:state.date, sourceSlot: ed?ed.slot:state.slot });
+    saveWordbook(); notice("已加入单词本："+w.text);
+  }
+  renderAll();
+}
+function saveBtnHtml(w, compact){
+  var saved = isSaved(w.text);
+  return '<button type="button" class="save-btn '+(compact?"compact":"full")+(saved?" saved":"")+'" data-action="toggle-save" data-word="'+esc(JSON.stringify(w))+'" aria-pressed="'+saved+'" aria-label="'+(saved?"从单词本移除 ":"加入单词本 ")+esc(w.text)+'">'+(saved?"✓ 单词本":"+ 单词本")+'</button>';
+}
+
+/* ===== 本期统计与词表 ===== */
+function computeStats(ed){
+  var total=0, unique={}, counts={noun:0,verb:0,adj:0,adv:0,phrase:0,collocation:0};
+  ed.payload.items.forEach(function(item){
+    item.segments.forEach(function(s){
+      if (s.kind!=="plain") counts[s.kind]+=1;
+      s.text.split(/\s+/).forEach(function(raw){
+        var w = raw.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9%]+$/g,"");
+        if (w){ total+=1; unique[w]=1; }
+      });
+    });
+  });
+  return { total:total, unique:Object.keys(unique).length, counts:counts };
+}
+function entriesByKind(ed){
+  var byKind = {}, seen = {}, wordDict = {};
+  ed.payload.words.forEach(function(w){ wordDict[w.word.toLowerCase()] = w; });
+  ed.payload.items.forEach(function(item, itemIndex){
+    item.segments.forEach(function(s, segIndex){
+      var text = s.text.replace(/[.,!?;:]$/,"").trim();
+      if (!text) return;
+      var key = s.kind+"|"+text.toLowerCase();
+      var existing = seen[key];
+      if (existing){
+        existing.count+=1;
+        existing.phonetic = existing.phonetic || s.phonetic;
+        existing.meaning = existing.meaning || s.meaning || s.zhText || null;
+        return;
+      }
+      var dict = wordDict[text.toLowerCase()];
+      var level = levelOf(text, s.kind, s.tags || (dict&&dict.tags), s.freq || (dict&&dict.freq));
+      var entry = { key:key, text:text, kind:s.kind,
+        phonetic: s.phonetic || (dict&&dict.phonetic) || null,
+        meaning: s.meaning || s.zhText || (dict&&dict.meaning) || null,
+        posLabel: s.posLabel || (dict&&dict.posLabel) || null,
+        tags:level.tags, freq:level.freq, count:1, itemIndex:itemIndex, segIndex:segIndex };
+      seen[key]=entry;
+      (byKind[s.kind] = byKind[s.kind]||[]).push(entry);
+    });
+  });
+  return byKind;
+}
+
+/* ===== 渲染：顶部 ===== */
+function renderHeader(){
+  document.documentElement.dataset.theme = state.theme;
+  document.getElementById("slotThumb").style.transform = state.slot==="evening" ? "translateX(100%)" : "translateX(0)";
+  document.getElementById("slotMorning").setAttribute("aria-pressed", state.slot==="morning");
+  document.getElementById("slotEvening").setAttribute("aria-pressed", state.slot==="evening");
+  var d = state.date;
+  document.getElementById("pickerBtn").textContent =
+    (d ? Number(d.slice(5,7))+"月"+Number(d.slice(8,10))+"日" : "期数") + " " + (state.slot==="morning"?"早间":"晚间") + " ▾";
+  var badge = document.getElementById("wbBadge");
+  badge.hidden = wordbook.length===0; badge.textContent = wordbook.length;
+  var zs = document.getElementById("zhSwitch");
+  zs.setAttribute("aria-checked", state.showZh);
+  var zk = document.getElementById("zhKnob");
+  zk.style.left = state.showZh ? "calc(100% - 22px)" : "2px";
+  zk.textContent = state.showZh ? "中" : "EN";
+  var ts = document.getElementById("themeSwitch");
+  ts.setAttribute("aria-checked", state.theme==="dark");
+  var tk = document.getElementById("themeKnob");
+  tk.style.left = state.theme==="dark" ? "calc(100% - 22px)" : "2px";
+  tk.textContent = state.theme==="dark" ? "🌙" : "☀️";
+}
+
+/* ===== 渲染：正文 ===== */
+function renderContent(){
+  var ed = currentEdition();
+  var box = document.getElementById("content");
+  if (!ed){
+    box.innerHTML = '<div class="empty"><p class="big">'+esc(formatDate(state.date))+'的'+(state.slot==="morning"?"早间版":"晚间版")+'还没有收录。</p>'
+      + '<p class="dim">分享版会定期更新新一期，先看最新一期吧。</p>'
+      + (latest ? '<button type="button" class="cta" data-action="go-latest">看最新一期（'+esc(formatDate(latest.date))+(latest.slot==="morning"?"早间版":"晚间版")+'）</button>' : '')
+      + '</div>';
+    return;
+  }
+  var stats = computeStats(ed);
+  var h = '<p class="edition-line">'+esc(formatDate(ed.date))+' · '+(ed.slot==="morning"?"早间版":"晚间版")+' · '
+    + (state.showZh ? "中文与英文同色对应，点词两边一起亮" : "中文翻译已隐藏，点顶部「中」开关打开") + '</p>';
+  h += '<div class="stats" aria-label="本期单词量统计，点分类看词表">'
+    + '<button type="button" class="total" data-action="open-list" data-kind="all" aria-label="查看本期全部词清单">本期共 '+stats.total+' 词 · 不重复 '+stats.unique+' 词 ›</button>';
+  KIND_META.forEach(function(m){
+    h += '<button type="button" class="chip-'+m.kind+'" data-action="open-list" data-kind="'+m.kind+'" aria-label="查看本期'+m.label+'清单">'+m.label+' '+stats.counts[m.kind]+' ›</button>';
+  });
+  h += '</div><div>';
+  ed.payload.items.forEach(function(item, i){
+    h += '<article><div class="meta"><span class="cat">'+esc(item.category)+'</span>'
+      + '<button type="button" class="speak-btn" data-action="speak-item" data-i="'+i+'" aria-label="朗读第'+(i+1)+'条英文">🔊</button>';
+    if (item.sourceUrl) h += '<a class="source" href="'+esc(item.sourceUrl)+'" target="_blank" rel="noreferrer">来源：'+esc(item.sourceName||"原文")+'</a>';
+    else if (item.sourceName) h += '<span class="source" style="text-decoration:none">'+esc(item.sourceName)+'</span>';
+    h += '</div><p class="en serif">';
+    item.segments.forEach(function(s, j){
+      var sel = state.selected && state.selected.item===i && state.selected.seg===j;
+      h += '<button type="button" class="k-'+s.kind+(sel?" sel":"")+'" data-action="open-seg" data-i="'+i+'" data-j="'+j+'" aria-label="查词 '+esc(s.text)+'">'+esc(s.text)+'</button> ';
+    });
+    h += '</p>';
+    if (state.showZh){
+      h += '<p class="zh">';
+      buildZhSpans(item).forEach(function(span){
+        if (span.segIndex===null) h += '<span>'+esc(span.text)+'</span>';
+        else {
+          var sel2 = state.selected && state.selected.item===i && state.selected.seg===span.segIndex;
+          h += '<button type="button" class="k-'+span.kind+(sel2?" sel":"")+'" data-action="open-seg" data-i="'+i+'" data-j="'+span.segIndex+'" aria-label="查对应英文 '+esc(item.segments[span.segIndex].text)+'">'+esc(span.text)+'</button>';
+        }
+      });
+      h += '</p>';
+    }
+    h += '</article>';
+  });
+  h += '</div>';
+
+  h += '<section class="block" aria-label="今日5词"><div class="block-head"><h2>今日 5 词</h2>'
+    + '<button type="button" class="wb-entry" data-action="open-wb" aria-label="打开单词本查看收藏">📖 我的单词本（'+wordbook.length+'）</button></div>'
+    + '<div class="words-grid">';
+  ed.payload.words.forEach(function(w, wi){
+    var kind = posToKind(w.posLabel);
+    var level = levelOf(w.word, kind, w.tags, w.freq);
+    var save = { text:w.word, kind:kind, phonetic:w.phonetic, meaning:w.meaning, posLabel:w.posLabel,
+      tags:level.tags, freq:level.freq, exampleEn:w.exampleEn, exampleZh:w.exampleZh };
+    h += '<div class="word-card"><button type="button" class="main-btn" data-action="open-word" data-wi="'+wi+'" aria-label="查词 '+esc(w.word)+'">'
+      + '<span class="w serif k-'+kind+'">'+esc(w.word)+'</span> <span class="ph">'+esc(w.phonetic)+' · '+esc(w.posLabel)+'</span>'
+      + (state.showZh ? '<span class="mean k-'+kind+'">'+esc(w.meaning)+'</span>' : '')
+      + tagChips(level.tags, level.freq) + '</button>' + saveBtnHtml(save, true) + '</div>';
+  });
+  h += '</div></section>';
+
+  h += '<section class="card" aria-label="精读一句"><h2>精读一句</h2>'
+    + '<p class="serif" style="margin-top:.5rem;font-size:1.125rem">'+esc(ed.payload.breakdownEn)+'</p>'
+    + '<button type="button" class="speak-btn" data-action="speak-breakdown" aria-label="朗读精读句">🔊</button>'
+    + (state.showZh ? '<p class="dim" style="margin-top:.25rem">'+esc(ed.payload.breakdownZh)+'</p>' : '')
+    + '</section>';
+
+  h += '<section class="card" aria-label="开口任务"><h2>开口任务</h2>'
+    + '<p style="margin-top:.5rem">'+esc(ed.payload.speakingTask)+'</p>'
+    + '<p class="dim" style="margin-top:.25rem;font-size:.875rem">大声读出来，或发给朋友互相改一改。</p></section>';
+  box.innerHTML = h;
+  document.getElementById("footer").innerHTML =
+    "新闻学英语 · 分享版<br>内容更新至 " + esc(formatDate(latest.date)) + (latest.slot==="morning"?"早间版":"晚间版")
+    + "，会定期更新新一期<br>单词本保存在你自己的浏览器里";
+}
+
+/* ===== 渲染：抽屉（词表 / 单词本 / 期数 / 查词） ===== */
+function wordRowHtml(ed, e, index){
+  var item = ed.payload.items[e.itemIndex];
+  var ex = item ? shortExample(item, e.segIndex) : null;
+  var save = { text:e.text, kind:e.kind, phonetic:e.phonetic, meaning:e.meaning, posLabel:e.posLabel,
+    tags:e.tags, freq:e.freq, exampleEn:item?item.en:e.text, exampleZh:item?item.zh:"" };
+  var h = '<li><span class="num">'+(index+1)+'.</span><p class="body">'
+    + '<a class="w serif k-'+e.kind+'" href="'+googleUrl(e.text)+'" target="_blank" rel="noreferrer" aria-label="在谷歌翻译查看 '+esc(e.text)+'">'+esc(e.text)+'</a> '
+    + (e.phonetic ? '<span class="ph">'+esc(e.phonetic)+'</span> ' : '')
+    + '<span class="mean k-'+e.kind+'">'+esc(e.meaning||"点词去谷歌翻译看")+'</span>'
+    + tagChips(e.tags, e.freq);
+  if (ex){
+    h += '<span class="ex"><span class="serif">'
+      + (ex.before ? esc(ex.before)+" " : '')
+      + '<span class="k-'+e.kind+'" style="font-weight:700">'+esc(ex.target)+'</span>'
+      + (ex.after ? " "+esc(ex.after) : '') + '</span>'
+      + (ex.zh ? '<span class="exzh"> → '+esc(ex.zh)+'</span>' : '') + '</span>';
+  }
+  h += '</p><span class="side">' + saveBtnHtml(save, true)
+    + '<button type="button" class="mini-btn" data-action="speak-text" data-text="'+esc(e.text)+'" aria-label="朗读 '+esc(e.text)+'">🔊</button></span></li>';
+  return h;
+}
+function renderSheets(){
+  var root = document.getElementById("sheetRoot");
+  var ed = currentEdition();
+  var h = "";
+
+  if (state.listKind && ed){
+    var byKind = entriesByKind(ed);
+    var groups;
+    if (state.listKind==="all"){
+      groups = KIND_META.map(function(m){ return { kind:m.kind, label:m.label, entries:byKind[m.kind]||[] }; });
+      groups.push({ kind:"plain", label:"其他词", entries:byKind.plain||[] });
+      groups = groups.filter(function(g){ return g.entries.length>0; });
+    } else {
+      var meta = KIND_META.filter(function(m){ return m.kind===state.listKind; })[0];
+      groups = [{ kind:state.listKind, label:meta?meta.label:"", entries:byKind[state.listKind]||[] }];
+    }
+    var total = groups.reduce(function(n,g){ return n+g.entries.length; }, 0);
+    var title = state.listKind==="all" ? "全部词" : groups[0].label;
+    h += '<div class="overlay" role="dialog" aria-label="本期词表清单"><button type="button" class="backdrop" data-action="close-list" aria-label="关闭词表"></button>'
+      + '<div class="sheet tall"><div class="sheet-head"><div class="sheet-title-row">'
+      + '<p class="sheet-title">'+esc(title)+'清单<span class="sub">共 '+total+' 个</span></p>'
+      + '<button type="button" class="close-btn" data-action="close-list" aria-label="关闭词表返回新闻">✕</button></div>'
+      + '<div class="tabs" role="group" aria-label="切换词表分类">';
+    [{kind:"all",label:"全部"}].concat(KIND_META).forEach(function(t){
+      h += '<button type="button" data-action="list-tab" data-kind="'+t.kind+'" aria-pressed="'+(state.listKind===t.kind)+'" aria-label="看'+t.label+'清单">'+t.label+'</button>';
+    });
+    h += '</div></div><div class="sheet-body" id="listBody">';
+    var num = 0;
+    groups.forEach(function(g){
+      h += '<section aria-label="'+esc(g.label)+'清单">';
+      if (state.listKind==="all") h += '<h3 class="group-title">'+esc(g.label)+'（'+g.entries.length+'）</h3>';
+      if (!g.entries.length) h += '<p class="sheet-empty dim">本期新闻里没有'+esc(g.label)+'。</p>';
+      else { h += '<ul class="word-list">'; g.entries.forEach(function(e){ h += wordRowHtml(ed, e, num++); }); h += '</ul>'; }
+      h += '</section>';
+    });
+    h += '<div style="height:1.5rem"></div></div></div></div>';
+  }
+
+  if (state.wbOpen){
+    var entries = wordbook.slice().sort(function(a,b){
+      if (state.wbSort==="kind"){
+        var order = ["noun","verb","adj","adv","phrase","collocation","plain"];
+        return order.indexOf(a.kind)-order.indexOf(b.kind) || b.id-a.id;
+      }
+      return b.id-a.id;
+    });
+    h += '<div class="overlay" role="dialog" aria-label="我的单词本"><button type="button" class="backdrop" data-action="close-wb" aria-label="关闭单词本"></button>'
+      + '<div class="sheet tall"><div class="sheet-head"><div class="sheet-title-row">'
+      + '<p class="sheet-title">📖 我的单词本<span class="sub">共 '+wordbook.length+' 个</span></p>'
+      + '<button type="button" class="close-btn" data-action="close-wb" aria-label="关闭单词本返回新闻">✕</button></div>'
+      + '<div class="tabs" role="group" aria-label="单词本排序">'
+      + '<button type="button" data-action="wb-sort" data-sort="time" aria-pressed="'+(state.wbSort==="time")+'" aria-label="单词本按加入时间排序">按加入时间</button>'
+      + '<button type="button" data-action="wb-sort" data-sort="kind" aria-pressed="'+(state.wbSort==="kind")+'" aria-label="单词本按词性排序">按词性</button>'
+      + '</div></div><div class="sheet-body">';
+    if (!entries.length){
+      h += '<div class="sheet-empty"><p class="big">单词本还是空的。</p><p class="dim">在今日 5 词、词表清单或查词卡里点「+ 单词本」，<br>收藏的词会一直留在这里，换期数也不丢。</p></div>';
+    } else {
+      h += '<ul class="word-list">';
+      entries.forEach(function(e, i){
+        h += '<li><span class="num">'+(i+1)+'.</span><p class="body">'
+          + '<a class="w serif k-'+e.kind+'" href="'+googleUrl(e.text)+'" target="_blank" rel="noreferrer" aria-label="在谷歌翻译查看 '+esc(e.text)+'">'+esc(e.text)+'</a> '
+          + (e.phonetic ? '<span class="ph">'+esc(e.phonetic)+'</span> ' : '')
+          + (e.posLabel ? '<span class="pos">'+esc(e.posLabel)+'</span> ' : '')
+          + '<span class="mean k-'+e.kind+'">'+esc(e.meaning||"")+'</span>'
+          + tagChips(e.tags, e.freq)
+          + '<span class="ex"><span class="serif">'+esc(e.exampleEn)+'</span>'
+          + (e.exampleZh ? '<span class="exzh"> → '+esc(e.exampleZh)+'</span>' : '') + '</span>'
+          + '<span class="from">来自 '+esc(formatDate(e.sourceDate))+' '+(e.sourceSlot==="morning"?"早间版":"晚间版")+'</span>'
+          + '</p><span class="side">'
+          + '<button type="button" class="mini-btn" data-action="speak-text" data-text="'+esc(e.text)+'" aria-label="朗读 '+esc(e.text)+'">🔊</button>'
+          + '<button type="button" class="mini-btn remove" data-action="wb-remove" data-key="'+esc(e.wordKey)+'" aria-label="从单词本移除 '+esc(e.text)+'">移除</button>'
+          + '</span></li>';
+      });
+      h += '</ul>';
+    }
+    h += '<div style="height:1.5rem"></div></div></div></div>';
+  }
+
+  if (state.pickerOpen){
+    var dates = [];
+    EDITIONS.forEach(function(e){ if (dates.indexOf(e.date)<0) dates.push(e.date); });
+    dates.sort(function(a,b){ return b.localeCompare(a); });
+    var exists = EDITIONS.some(function(e){ return e.date===state.pickDate && e.slot===state.pickSlot; });
+    h += '<div class="overlay" role="dialog" aria-label="选择期数"><button type="button" class="backdrop" data-action="close-picker" aria-label="关闭期数选择"></button>'
+      + '<div class="sheet picker-sheet"><div class="picker-head">'
+      + '<button type="button" class="cancel" data-action="close-picker">取消</button>'
+      + '<p class="title">选择期数</p>'
+      + '<button type="button" class="ok" data-action="confirm-picker">确定</button></div>'
+      + '<div class="wheels"><div class="band" aria-hidden="true"></div>'
+      + '<div class="wheel" id="wheelDate" role="listbox" aria-label="选择日期">'
+      + dates.map(function(d){ return '<button type="button" role="option" data-action="wheel-date" data-value="'+d+'" aria-selected="'+(d===state.pickDate)+'">'+esc(formatDate(d))+'</button>'; }).join("")
+      + '</div>'
+      + '<div class="wheel" id="wheelSlot" role="listbox" aria-label="选择早间版或晚间版">'
+      + [["morning","☀️ 早间版"],["evening","🌙 晚间版"]].map(function(p){
+          return '<button type="button" role="option" data-action="wheel-slot" data-value="'+p[0]+'" aria-selected="'+(p[0]===state.pickSlot)+'">'+p[1]+'</button>';
+        }).join("")
+      + '</div></div>'
+      + '<p class="picker-note" id="pickerNote">'+esc(formatDate(state.pickDate))+' · '+(state.pickSlot==="morning"?"早间版":"晚间版")+(exists?"":"（这一期还没有收录）")+'</p>'
+      + '</div></div>';
+  }
+
+  if (state.lookup){
+    var L = state.lookup;
+    h += '<div class="overlay" role="dialog" aria-label="查词 '+esc(L.text)+'"><button type="button" class="backdrop" data-action="close-lookup" aria-label="关闭查词卡"></button>'
+      + '<div class="sheet lookup-sheet"><div class="lookup-head"><div class="info">'
+      + '<p class="lookup-word serif k-'+L.kind+'">'+esc(L.text)+'</p>'
+      + '<p class="lookup-ph">'+esc([L.phonetic,L.posLabel].filter(Boolean).join(" · ") || "点发音听一听，或去谷歌翻译看详细释义")+'</p>'
+      + '<p class="lookup-mean k-'+L.kind+'">'+esc(L.meaning || "这个词没有单独收录，看下面整句中文，或点谷歌翻译。")+'</p>'
+      + tagChips(L.tags, L.freq)
+      + '</div>'
+      + '<button type="button" class="lookup-speak" data-action="speak-text" data-text="'+esc(L.text)+'" aria-label="朗读 '+esc(L.text)+'">🔊</button>'
+      + '<button type="button" class="lookup-close" data-action="close-lookup" aria-label="关闭">✕</button></div>'
+      + '<div class="lookup-ex"><p class="en-ex serif">'+esc(L.exampleEn)+'</p><p class="zh-ex">'+esc(L.exampleZh)+'</p></div>'
+      + '<div class="lookup-actions">' + saveBtnHtml(L, false)
+      + '<a href="'+googleUrl(L.text)+'" target="_blank" rel="noreferrer">谷歌翻译 ↗</a></div>'
+      + '</div></div>';
+  }
+  root.innerHTML = h;
+  if (state.pickerOpen) initWheels();
+}
+
+var ITEM_H = 44;
+function initWheels(){
+  [["wheelDate", state.pickDate, function(v){ state.pickDate=v; refreshPickerNote(); }],
+   ["wheelSlot", state.pickSlot, function(v){ state.pickSlot=v; refreshPickerNote(); }]].forEach(function(cfg){
+    var el = document.getElementById(cfg[0]);
+    if (!el) return;
+    var idx = 0;
+    Array.prototype.forEach.call(el.children, function(btn, i){ if (btn.dataset.value===cfg[1]) idx=i; });
+    el.scrollTop = idx * ITEM_H;
+    el.addEventListener("scroll", function(){
+      var i = Math.min(el.children.length-1, Math.max(0, Math.round(el.scrollTop/ITEM_H)));
+      var btn = el.children[i];
+      if (btn && btn.dataset.value !== (cfg[0]==="wheelDate"?state.pickDate:state.pickSlot)){
+        Array.prototype.forEach.call(el.children, function(b){ b.setAttribute("aria-selected", b===btn); });
+        cfg[2](btn.dataset.value);
+      }
+    });
+  });
+}
+function refreshPickerNote(){
+  var note = document.getElementById("pickerNote");
+  if (!note) return;
+  var exists = EDITIONS.some(function(e){ return e.date===state.pickDate && e.slot===state.pickSlot; });
+  note.textContent = formatDate(state.pickDate)+" · "+(state.pickSlot==="morning"?"早间版":"晚间版")+(exists?"":"（这一期还没有收录）");
+}
+
+function renderAll(){ renderHeader(); renderContent(); renderSheets(); }
+
+function openSegment(i, j){
+  var ed = currentEdition(); if (!ed) return;
+  var item = ed.payload.items[i], s = item.segments[j];
+  if (!s) return;
+  state.selected = { item:i, seg:j };
+  var text = s.text.replace(/[.,!?;:]$/,"");
+  var level = levelOf(text, s.kind, s.tags, s.freq);
+  state.lookup = { text:text, kind:s.kind, phonetic:s.phonetic, meaning:s.meaning, posLabel:s.posLabel,
+    tags:level.tags, freq:level.freq, exampleEn:item.en, exampleZh:item.zh };
+  renderAll();
+}
+
+/* ===== 事件 ===== */
+document.getElementById("slotMorning").addEventListener("click", function(){ state.slot="morning"; state.selected=null; renderAll(); });
+document.getElementById("slotEvening").addEventListener("click", function(){ state.slot="evening"; state.selected=null; renderAll(); });
+document.getElementById("pickerBtn").addEventListener("click", function(){
+  state.pickDate = state.date; state.pickSlot = state.slot; state.pickerOpen = true; renderSheets();
+});
+document.getElementById("wbBtn").addEventListener("click", function(){ state.wbOpen = true; renderSheets(); });
+document.getElementById("zhSwitch").addEventListener("click", function(){
+  state.showZh = !state.showZh; storeSet("xxy-translation", state.showZh?"on":"off"); renderAll();
+});
+document.getElementById("themeSwitch").addEventListener("click", function(){
+  state.theme = state.theme==="dark" ? "light" : "dark"; storeSet("xxy-theme", state.theme); renderHeader();
+});
+document.addEventListener("click", function(ev){
+  var btn = ev.target.closest ? ev.target.closest("[data-action]") : null;
+  if (!btn) return;
+  var action = btn.dataset.action, ed = currentEdition();
+  if (action==="open-seg") openSegment(Number(btn.dataset.i), Number(btn.dataset.j));
+  else if (action==="speak-item" && ed) speak(ed.payload.items[Number(btn.dataset.i)].en);
+  else if (action==="speak-breakdown" && ed) speak(ed.payload.breakdownEn);
+  else if (action==="speak-text") speak(btn.dataset.text);
+  else if (action==="open-word" && ed){
+    var w = ed.payload.words[Number(btn.dataset.wi)];
+    var kind = posToKind(w.posLabel), level = levelOf(w.word, kind, w.tags, w.freq);
+    state.lookup = { text:w.word, kind:kind, phonetic:w.phonetic, meaning:w.meaning, posLabel:w.posLabel,
+      tags:level.tags, freq:level.freq, exampleEn:w.exampleEn, exampleZh:w.exampleZh };
+    renderSheets();
+  }
+  else if (action==="toggle-save") toggleSave(JSON.parse(btn.dataset.word));
+  else if (action==="open-list"){ state.listKind = btn.dataset.kind; renderSheets();
+    var lb = document.getElementById("listBody"); if (lb) lb.scrollTop = 0; }
+  else if (action==="list-tab"){ state.listKind = btn.dataset.kind; renderSheets();
+    var lb2 = document.getElementById("listBody"); if (lb2) lb2.scrollTop = 0; }
+  else if (action==="close-list"){ state.listKind = null; renderSheets(); }
+  else if (action==="open-wb"){ state.wbOpen = true; renderSheets(); }
+  else if (action==="close-wb"){ state.wbOpen = false; renderSheets(); }
+  else if (action==="wb-sort"){ state.wbSort = btn.dataset.sort; renderSheets(); }
+  else if (action==="wb-remove"){
+    wordbook = wordbook.filter(function(e){ return e.wordKey!==btn.dataset.key; });
+    saveWordbook(); renderAll();
+  }
+  else if (action==="close-picker"){ state.pickerOpen = false; renderSheets(); }
+  else if (action==="confirm-picker"){
+    state.date = state.pickDate; state.slot = state.pickSlot; state.selected = null; state.pickerOpen = false;
+    renderAll(); window.scrollTo(0,0);
+  }
+  else if (action==="wheel-date" || action==="wheel-slot"){
+    var wheel = btn.parentElement;
+    var idx = Array.prototype.indexOf.call(wheel.children, btn);
+    wheel.scrollTo({ top: idx*ITEM_H, behavior:"smooth" });
+    if (action==="wheel-date") state.pickDate = btn.dataset.value; else state.pickSlot = btn.dataset.value;
+    Array.prototype.forEach.call(wheel.children, function(b){ b.setAttribute("aria-selected", b===btn); });
+    refreshPickerNote();
+  }
+  else if (action==="close-lookup"){ state.lookup = null; renderAll(); }
+  else if (action==="go-latest" && latest){ state.date = latest.date; state.slot = latest.slot; state.selected=null; renderAll(); window.scrollTo(0,0); }
+});
+renderAll();
+</script>
+</body>
+</html>
